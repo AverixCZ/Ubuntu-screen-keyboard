@@ -42,22 +42,11 @@ Copy into terminal
 |||
 vvv
 
-mkdir -p gnome-osk-button
-
-cat << 'EOF' > gnome-osk-button/metadata.json
-{
-  "uuid": "osk-button@local",
-  "name": "OSK Button",
-  "description": "Adds a panel button to immediately toggle the native GNOME on-screen keyboard",
-  "shell-version": ["46", "47", "48", "49", "50"],
-  "version": 1
-}
-EOF
-
-cat << 'EOF' > gnome-osk-button/extension.js
+cat << 'EOF' > ~/.local/share/gnome-shell/extensions/osk-button@local/extension.js
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
@@ -66,6 +55,8 @@ export default class OskButtonExtension extends Extension {
     enable() {
         this._a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.applications'});
         this._lastToggle = 0;
+        this._enabledByMe = false;
+        this._watchId = null;
 
         this._indicator = new PanelMenu.Button(0.0, 'OSK Button', true);
         const icon = new St.Icon({
@@ -89,6 +80,21 @@ export default class OskButtonExtension extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
     }
 
+    _stopWatch() {
+        if (this._watchId) {
+            GLib.source_remove(this._watchId);
+            this._watchId = null;
+        }
+    }
+
+    _cleanupA11y() {
+        this._stopWatch();
+        if (this._enabledByMe && this._a11y) {
+            this._a11y.set_boolean('screen-keyboard-enabled', false);
+            this._enabledByMe = false;
+        }
+    }
+
     _toggleKeyboard() {
         const now = Date.now();
         if (now - this._lastToggle < 300)
@@ -97,20 +103,37 @@ export default class OskButtonExtension extends Extension {
 
         if (Main.keyboard.visible) {
             Main.keyboard.close();
+            this._cleanupA11y();
         } else {
-            if (!this._a11y.get_boolean('screen-keyboard-enabled'))
+            if (!this._a11y.get_boolean('screen-keyboard-enabled')) {
                 this._a11y.set_boolean('screen-keyboard-enabled', true);
-            Main.keyboard.open(Main.layoutManager.focusIndex);
+                this._enabledByMe = true;
+            }
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+                Main.keyboard.open(Main.layoutManager.focusIndex);
+                this._stopWatch();
+                this._watchId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+                    if (!Main.keyboard.visible) {
+                        this._cleanupA11y();
+                        return GLib.SOURCE_REMOVE;
+                    }
+                    return GLib.SOURCE_CONTINUE;
+                });
+                return GLib.SOURCE_REMOVE;
+            });
         }
     }
 
     disable() {
+        this._cleanupA11y();
         this._indicator?.destroy();
         this._indicator = null;
         this._a11y = null;
     }
 }
 EOF
+
+gsettings set org.gnome.desktop.a11y.applications screen-keyboard-enabled false
 
 cat << 'EOF' > gnome-osk-button/README.md
 
