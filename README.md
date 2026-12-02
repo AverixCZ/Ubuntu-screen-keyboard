@@ -41,6 +41,7 @@ EOF
 Copy into terminal
 |||
 vvv
+
 mkdir -p gnome-osk-button
 
 cat << 'EOF' > gnome-osk-button/metadata.json
@@ -112,6 +113,7 @@ export default class OskButtonExtension extends Extension {
 EOF
 
 cat << 'EOF' > gnome-osk-button/README.md
+
 ^^^
 |||
 Copy into terminal
