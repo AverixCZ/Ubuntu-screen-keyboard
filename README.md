@@ -1,3 +1,46 @@
+# OSK Button (GNOME Shell Extension)
+
+A minimal GNOME Shell extension that adds a keyboard icon to the panel to immediately toggle the native GNOME on-screen keyboard (OSK).
+
+Useful on 2-in-1 laptops and tablets running Wayland where:
+- A bottom panel (such as Dash to Panel) blocks the native swipe-up OSK gesture.
+- Certain apps (e.g., Chromium/Brave in Snap or XWayland) do not automatically trigger the OSK on text input focus.
+
+## Features
+- Uses the native GNOME on-screen keyboard (preserves long-press diacritics and default layouts).
+- Supports touch, stylus, and mouse clicks with debounce protection against double triggers.
+- Automatically enables the GNOME accessibility OSK setting when needed.
+- Lightweight, zero background polling.
+
+## Compatibility
+- GNOME Shell 46, 47, 48, 49, 50
+
+## Installation
+
+1. Clone this repository and copy the files into your local GNOME Shell extensions directory:
+
+    mkdir -p ~/.local/share/gnome-shell/extensions/osk-button@local
+    cp metadata.json extension.js ~/.local/share/gnome-shell/extensions/osk-button@local/
+
+2. Log out and log back in (required on Wayland for GNOME Shell to detect new extensions).
+
+3. Enable the extension via Extension Manager or from the terminal:
+
+    gnome-extensions enable osk-button@local
+
+## Customization
+- To move the icon to the far-right edge of the panel, change `0` to `-1` in `Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right')` inside `extension.js`.
+
+## Uninstall
+
+    gnome-extensions disable osk-button@local
+    rm -rf ~/.local/share/gnome-shell/extensions/osk-button@local
+EOF
+
+
+Copy into terminal
+|||
+vvv
 mkdir -p gnome-osk-button
 
 cat << 'EOF' > gnome-osk-button/metadata.json
@@ -69,41 +112,6 @@ export default class OskButtonExtension extends Extension {
 EOF
 
 cat << 'EOF' > gnome-osk-button/README.md
-# OSK Button (GNOME Shell Extension)
-
-A minimal GNOME Shell extension that adds a keyboard icon to the panel to immediately toggle the native GNOME on-screen keyboard (OSK).
-
-Useful on 2-in-1 laptops and tablets running Wayland where:
-- A bottom panel (such as Dash to Panel) blocks the native swipe-up OSK gesture.
-- Certain apps (e.g., Chromium/Brave in Snap or XWayland) do not automatically trigger the OSK on text input focus.
-
-## Features
-- Uses the native GNOME on-screen keyboard (preserves long-press diacritics and default layouts).
-- Supports touch, stylus, and mouse clicks with debounce protection against double triggers.
-- Automatically enables the GNOME accessibility OSK setting when needed.
-- Lightweight, zero background polling.
-
-## Compatibility
-- GNOME Shell 46, 47, 48, 49, 50
-
-## Installation
-
-1. Clone this repository and copy the files into your local GNOME Shell extensions directory:
-
-    mkdir -p ~/.local/share/gnome-shell/extensions/osk-button@local
-    cp metadata.json extension.js ~/.local/share/gnome-shell/extensions/osk-button@local/
-
-2. Log out and log back in (required on Wayland for GNOME Shell to detect new extensions).
-
-3. Enable the extension via Extension Manager or from the terminal:
-
-    gnome-extensions enable osk-button@local
-
-## Customization
-- To move the icon to the far-right edge of the panel, change `0` to `-1` in `Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right')` inside `extension.js`.
-
-## Uninstall
-
-    gnome-extensions disable osk-button@local
-    rm -rf ~/.local/share/gnome-shell/extensions/osk-button@local
-EOF
+^^^
+|||
+Copy into terminal
